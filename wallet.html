@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BookHelper — Premium Wallet</title><style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#fff;color:#000;font:16px Arial,Helvetica,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:10px}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #000;outline-offset:3px}
+.stage{width:min(100%,480px);perspective:1400px;margin:auto}.flip{display:grid;transform-style:preserve-3d;transition:transform 700ms cubic-bezier(.22,.61,.36,1)}.card-tilt.flipped .flip{transform:rotateY(180deg)}.face{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:clamp(8px,1.35dvh,14px);border:2px solid #000;border-radius:25px;padding:clamp(13px,3.6vw,24px);background:#fff;box-shadow:none;min-height:min(720px,calc(100dvh - 20px));justify-content:center}.back{transform:rotateY(180deg)}
+h1{font-size:clamp(24px,3.8dvh,36px);letter-spacing:.22em;text-align:center;margin:0;font-weight:700}h2{font-size:clamp(19px,2.8dvh,25px);margin:0;text-align:center}.sub{font-size:clamp(10px,1.7dvh,13px);letter-spacing:.12em;text-align:center;color:#000;margin:0}.rule{border:0;border-top:1px solid #000;width:100%;margin:1px 0}.calendar-nav .nav-unit{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px}.nav-unit button{height:36px;background:#fff;border:1px solid #ccc;color:#000;border-radius:10px;font-size:26px;line-height:1}.nav-unit strong{text-align:center;font-size:clamp(16px,4.5vw,21px)}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.weekday{font-size:12px;color:#000;padding:3px 0;font-weight:bold}.day{min-height:clamp(35px,6.1dvh,52px);padding:0;border:0;border-radius:8px;background:#087c18;color:white;font-size:clamp(17px,2.8dvh,25px);font-weight:bold;position:relative;overflow:hidden}.day.busy{background:#d90000;opacity:1}.day.busy::before,.day.busy::after{content:"";position:absolute;right:10%;top:22%;width:clamp(9px,21%,14px);height:3px;background:#080808;border-radius:2px;pointer-events:none;transform:rotate(45deg)}.day.busy::after{transform:rotate(-45deg)}.day.chosen{outline:4px solid #080808;outline-offset:-4px;background:#087c18}.day.chosen::after{content:"";position:absolute;right:15%;top:14%;width:12%;height:22%;border:solid #080808;border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}.legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#000}.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.legend span:first-child .sw{background:#087c18!important}.legend span:last-child .sw{background:#d90000!important}#selected,#summary{margin:0;color:#000;text-align:center;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.action{border:0;border-radius:12px;padding:13px 10px;color:white;background:#087c18;font-weight:700;width:100%;min-height:46px}.hint{font-size:12px;color:#555;text-align:center;margin:0;line-height:1.4}.fields{display:grid;gap:8px}.fields input,.fields select,.timefield{width:100%;min-width:0;background:#f4f4f4;color:#000;border:1px solid #777;border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px}.fields input::placeholder,.fields select:invalid{color:#777}.fields select option{color:#000;background:#f4f4f4}.timefield{display:flex;align-items:center;gap:7px;font-size:13px}.timefield input{flex:1;min-width:0;width:0;padding:0;min-height:24px;border:0;background:transparent}.send{margin-top:10px;width:100%;min-height:48px;background:#087c18;border:0;border-radius:12px;padding:12px 8px;color:white;font-weight:700;font-size:16px}.backlink{border:1px solid #777;background:transparent;color:#000;min-height:39px;border-radius:10px;font-weight:600;width:100%}footer{border-top:1px solid #000;padding-top:10px;text-align:center;font-size:16px;font-weight:600}footer div{font-size:14px!important;margin-top:7px!important}footer svg{width:17px;height:17px}#notice,#frontNotice{margin:0;font-size:13px;line-height:1.35;color:#000;text-align:center;overflow-wrap:anywhere}#notice:empty,#frontNotice:empty{display:none}.face[inert]{pointer-events:none}@media(max-height:700px){.face{gap:8px;padding:12px}.fields{gap:6px}.fields input,.fields select,.timefield{min-height:40px;padding:8px 10px}.timefield input{padding:0;min-height:24px}.send{padding:10px 8px;margin-top:8px}.day{min-height:35px}.action{padding:10px}.backlink{min-height:35px}}@media(prefers-reduced-motion:reduce){.flip{transition:none}}
+
+/* Simple two-sided card: one compact frame per face, one shared rotor. */
+html{min-height:100%;overflow-x:clip}
+body{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 12px;background:#fff;overflow-x:clip}
+.stage{width:100%;max-width:420px;margin:auto;perspective:1400px;-webkit-perspective:1400px;perspective-origin:50% 50%;animation:slideUp .8s cubic-bezier(.22,.61,.36,1)}
+@keyframes slideUp{from{transform:translateY(80px);opacity:0}to{transform:translateY(0);opacity:1}}
+.card-tilt{width:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .25s ease}
+@media(hover:hover) and (pointer:fine){.card-tilt:hover{transform:rotateY(5deg) rotateX(2deg)}}
+#flip{position:relative;width:100%;grid-template-columns:minmax(0,1fr);transform-origin:50% 50%;transform:rotateY(0deg);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:none;will-change:transform}
+.card-tilt.flipped #flip{transform:rotateY(180deg)}
+#flip.css-motion{transition:transform 700ms cubic-bezier(.22,.61,.36,1)}
+.face{width:100%;min-height:0;margin:0;gap:9px;padding:15px;border:1.5px solid #111;border-radius:19px;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{transform:rotateY(0deg)}.back{transform:rotateY(180deg)}
+h1{font-size:27px;letter-spacing:.16em;line-height:1.1}.sub{font-size:11px;letter-spacing:.1em}.rule{border-top-color:#dedede;margin:2px 0}
+.nav-unit button{border:0;height:32px;border-radius:6px}.nav-unit strong{font-size:17px}
+.day{min-height:clamp(35px,5.3dvh,46px)}
+.action{background:#111;border-radius:8px;min-height:44px;padding:10px 8px}
+.legend{font-size:13px;gap:10px}#selected,#summary{font-size:14px;line-height:1.3}
+.fields{gap:6px}.fields input,.fields select,.timefield{border-radius:8px;min-height:42px;padding:9px 11px}.timefield input{min-height:24px;padding:0}
+.send{border-radius:8px;min-height:44px;margin-top:9px;padding:10px 7px;font-size:14px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:0;padding:3px 0;font-size:12px;font-weight:600}footer div{margin:0!important;font-size:12px!important}footer svg{width:16px;height:16px}footer a{display:inline-flex;align-items:center;min-height:30px}footer div a{color:#0079b5}
+.backlink{border:0;background:transparent;min-height:30px;font-size:12px;color:#555}
+.hint{font-size:11px;line-height:1.3}
+@media(max-height:720px){body{padding:14px 10px}.face{padding:12px;gap:7px}.day{min-height:35px}.fields input,.fields select,.timefield{min-height:40px;padding:8px 10px}.timefield input{min-height:24px;padding:0}}
+@media(prefers-reduced-motion:reduce){.stage{animation:none}.card-tilt{transition:none}.card-tilt:hover{transform:none}}
+
+/* Desktop layout only. Scale the whole stage, not the 3D rotor or calendar cells. */
+@media (min-width:700px) and (min-height:650px){
+  .stage{zoom:1.2}
+}
+@media (min-width:700px) and (orientation:portrait){
+  .stage{zoom:1.65;zoom:clamp(1, min(calc(78vw / 420px), calc(78dvh / 600px)), 3.2)}
+}
+@media (min-width:1000px) and (orientation:portrait){
+  .stage{zoom:2.15;zoom:clamp(1, min(calc(78vw / 420px), calc(78dvh / 600px)), 3.2)}
+}
+@media (min-width:1400px) and (min-height:850px) and (orientation:landscape){
+  .stage{zoom:1.35}
+}
+
+/* Slightly larger card, with extra vertical room on both matching faces. */
+.stage{max-width:460px}
+.face{padding:19px 16px;gap:11px}
+h1{font-size:29px}.sub{font-size:12px}
+.nav-unit strong{font-size:23px}.nav-unit button{height:36px}
+.weekday{font-size:13px}.grid{gap:6px}
+.day{min-height:clamp(38px,5.8dvh,52px);font-size:clamp(19px,3dvh,27px)}
+.legend{font-size:14px}#selected,#summary{font-size:15px}
+.action{min-height:49px;font-size:17px}
+.fields{gap:8px}.fields input,.fields select,.timefield{min-height:46px;padding:11px 12px}.timefield input{min-height:24px;padding:0}
+.send{min-height:49px;font-size:15px}.hint{font-size:12px}
+footer,footer div{font-size:13px!important}.backlink{min-height:34px;font-size:13px}
+@media(min-width:700px) and (orientation:portrait){
+  .stage{zoom:1.85;zoom:clamp(1,min(calc(86vw / 460px),calc(84dvh / 650px)),3.2)}
+}
+@media(max-height:720px){
+  .face{padding:14px 12px;gap:8px}.day{min-height:36px;font-size:clamp(18px,2.9dvh,25px)}
+  .fields{gap:6px}.fields input,.fields select,.timefield{min-height:41px;padding:8px 10px}.timefield input{min-height:24px;padding:0}
+  .action,.send{min-height:44px}.backlink{min-height:30px}
+}
+
+/* Larger calendar labels; existing layout and booking behavior unchanged. */
+.sub{font-size:14px;line-height:1.35}
+.legend{font-size:16px;line-height:1.3;gap:6px 10px}
+.legend span{white-space:nowrap}
+#selected{font-size:17px;line-height:1.35}
+
+/* Larger front-side headings and calendar labels only. */
+.front h1{font-size:35px}
+.sub{font-size:16px}
+.weekday{font-size:16px}
+.legend{font-size:18px}
+#selected{font-size:19px}
+
+/* Slightly larger Continue button only. */
+#continue{min-height:55px;font-size:19px}
+@media(max-height:720px){#continue{min-height:49px}}
+
+/* Larger selected-date summary, confirmation note, return link and phone number. */
+#selected,#summary{font-size:21px;line-height:1.35}
+.back .hint{font-size:15px}
+#return{font-size:16px}
+footer>a[href^="tel:"]{font-size:17px}
+
+/* Larger booking-form text, including entered values, placeholders and submit button. */
+#booking .fields input,#booking .fields select,#booking .fields select option{font-size:19px}
+#booking .fields input::placeholder{font-size:19px}
+#booking .timefield{font-size:17px;line-height:1.25}
+#booking .timefield input{font-size:19px;min-width:108px}
+#send{font-size:19px;line-height:1.25}
+
+/* Match the phone and Telegram contact text and symbols. */
+footer{flex-wrap:wrap;gap:6px 10px}
+footer,footer div{font-size:21px!important;line-height:1.2}
+footer>a[href^="tel:"],footer div a{font-size:21px;gap:6px;white-space:nowrap;align-items:center}
+footer .phone-symbol{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;font-size:21px;line-height:1;flex:none}
+footer svg{width:21px;height:21px;flex:none;margin-right:0!important}
+
+/* Use the same chevron, right inset and size for both dropdown controls. */
+#booking #job,#booking .timefield{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23222222' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;
+}
+#booking #job{appearance:none;-webkit-appearance:none;padding-right:36px}
+#booking .timefield{padding-right:12px}
+#booking .timefield input{appearance:none;-webkit-appearance:none;position:relative;padding-right:24px;background:transparent}
+#booking .timefield input::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;width:24px;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+
+/* The Android-native picker cannot be themed; this local dialog keeps the same clock controls. */
+#booking #time-trigger{justify-content:space-between;text-align:left;padding-right:36px;position:relative;font-weight:400}
+#time-display{white-space:nowrap;font-size:19px}
+#booking #start{position:absolute;width:1px;height:1px;min-width:0;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+#gray-clock{border:0;padding:0;border-radius:26px;width:min(94vw,430px);max-height:94dvh;overflow:auto;background:#454545;color:#fff;box-shadow:0 12px 36px #0004;font-family:Arial,sans-serif;color-scheme:dark}
+#gray-clock::backdrop{background:rgba(0,0,0,.32)}
+#gray-clock button{border:0;color:#fff;background:transparent;cursor:pointer;outline-offset:2px}
+#gray-clock button:focus-visible,#gray-clock input:focus-visible{outline:2px solid #eee}
+#gray-clock .clock-top{display:flex;align-items:center;justify-content:center;gap:5px;padding:20px 12px;background:#626262}
+#gray-clock .clock-number{font-size:clamp(44px,12vw,72px);font-weight:700;line-height:1.1;padding:8px 4px;border-radius:14px;background:transparent;color:#eee;font-variant-numeric:tabular-nums}
+#gray-clock .clock-number.active{background:#777;color:#fff}
+#gray-clock .clock-colon{font-size:clamp(44px,12vw,72px);font-weight:700;color:#eee}
+#gray-clock .clock-period{display:grid;gap:4px;margin-left:8px}
+#gray-clock .clock-period button{font-size:19px;font-weight:700;border-radius:8px;padding:7px 9px;color:#ddd}
+#gray-clock .clock-period button.active{background:#777;color:white}
+#clock-dial{position:relative;width:min(77vw,285px,48dvh);aspect-ratio:1;margin:18px auto;background:#626262;border-radius:50%;touch-action:manipulation}
+#clock-hand{position:absolute;left:50%;bottom:50%;width:2px;height:40%;background:#eee;transform-origin:bottom center;pointer-events:none}
+#clock-dial::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;background:#eee;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#gray-clock .dial-number{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:17px}
+#gray-clock .dial-number.active{background:#eee;color:#555;font-weight:bold}
+#gray-clock .clock-actions{display:flex;justify-content:space-between;align-items:center;padding:9px 12px 15px;gap:4px}
+#gray-clock .clock-actions button{min-height:44px;padding:6px 10px;font-size:15px;font-weight:600;border-radius:8px}
+#gray-clock .clock-actions button:hover{background:#626262}
+#clock-keyboard{padding:20px 16px;display:flex;justify-content:center;align-items:center;gap:8px}
+#clock-keyboard[hidden],#clock-dial[hidden]{display:none}
+#clock-keyboard input{width:78px;min-width:0;padding:10px 3px;font-size:26px;text-align:center;border:1px solid #aaa;border-radius:8px;background:#626262;color:#fff}
+@media(max-width:360px){#booking #time-trigger{font-size:15px;gap:3px}#time-display{font-size:16px}#gray-clock .dial-number{width:30px;height:30px;font-size:15px}}
+
+/* Translucent Christmas card: only face backgrounds, not content or the 3D rotor. */
+.face{background:rgba(255,255,255,.32)}
+.nav-unit button{background:transparent}
+
+/* Wallet Edition 2: entrance runs after the page becomes visible. */
+.stage{position:relative;isolation:isolate;animation:none!important;transform-origin:50% 90%;}
+.stage.wallet-prepare{transform:translate3d(0,110vh,0);opacity:0;pointer-events:none}
+.stage.wallet-enter{animation:walletRiseV2 1650ms cubic-bezier(.24,.68,.23,1) both!important;pointer-events:none}
+@keyframes walletRiseV2{
+  0%{transform:perspective(1400px) translate3d(0,110vh,0) rotateX(23deg) scale(.90);opacity:.75}
+  58%{transform:perspective(1400px) translate3d(0,12vh,0) rotateX(10deg) scale(.96);opacity:1}
+  83%{transform:perspective(1400px) translate3d(0,-12px,0) rotateX(-2deg) scale(1.012);opacity:1}
+  94%{transform:perspective(1400px) translate3d(0,4px,0) rotateX(.5deg) scale(1);opacity:1}
+  100%{transform:none;opacity:1}
+}
+.stage::before{content:"";position:absolute;inset:4px 10px 9px;border-radius:19px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.20);box-shadow:0 8px 22px rgba(0,0,0,.14);pointer-events:none;z-index:-1;display:none}
+.stage.wallet-enter::before{display:block;animation:walletUnderlayV2 1650ms ease-out both}
+@keyframes walletUnderlayV2{0%{transform:translateY(-30px) rotate(-2deg) scale(.96);opacity:.8}65%{transform:translateY(-20px) rotate(-1deg) scale(.98);opacity:.8}100%{transform:none;opacity:0}}
+.face{box-shadow:inset 0 1px 1px rgba(255,255,255,.85),0 3px 0 rgba(70,70,70,.16),0 12px 28px rgba(0,0,0,.18)}
+#wallet-replay{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;border:1px solid #777;border-radius:20px;padding:8px 12px;min-height:38px;background:rgba(255,255,255,.86);color:#222;font:600 13px Arial,sans-serif;box-shadow:0 2px 8px #0002}
+@media(max-height:650px){#wallet-replay{position:relative;right:auto;bottom:auto;margin:10px auto 0;justify-self:center}}
+
+/* Premium Wallet: separate from the original public booking page. */
+html{background:#11141a;color-scheme:light}
+body{background:radial-gradient(ellipse at 15% 12%,#56616a65 0,transparent 42%),radial-gradient(ellipse at 95% 78%,#455b5055 0,transparent 48%),linear-gradient(155deg,#222832,#101318 60%,#252a30);padding:72px 14px 64px;min-height:100dvh;color:#161c24}
+.stage{max-width:470px;isolation:auto;perspective:1500px;transform-origin:50% 95%}
+.stage::before,.stage::after{content:"";position:absolute;z-index:-1;pointer-events:none;display:block;animation:none;inset:0 13px 18px;transform:translateY(-15px) rotate(-1.2deg);border:1px solid #a4aab05c;border-radius:27px;background:linear-gradient(125deg,#a1a5a8,#535b65 55%,#818b93);box-shadow:0 7px 18px #0006}
+.stage::after{inset:0 25px 30px;transform:translateY(-29px) rotate(1.3deg);background:linear-gradient(145deg,#65717d,#252e38 70%,#495563);z-index:-2}
+.stage.wallet-enter::before{display:block;animation:none}
+.face{background:linear-gradient(145deg,#fff,#e6e8eb 62%,#f9fafb);border:1px solid #e5e8ec;border-radius:27px;padding:16px;gap:10px;box-shadow:inset 0 0 0 2px #ffffff80,inset 0 -2px 4px #77818e30,0 4px 0 #9da4ad,0 8px 0 -3px #46505a,0 20px 36px #0008;justify-content:center}
+.wallet-header{position:relative;isolation:isolate;overflow:hidden;margin:-16px -16px 2px;padding:18px 16px 16px;border-radius:26px 26px 12px 12px;color:#fff;background:radial-gradient(ellipse at 88% 10%,#9c876e 0,transparent 44%),linear-gradient(125deg,#172b3b,#536577 72%,#9e8b76);box-shadow:inset 0 1px 0 #ffffff65;border-bottom:2px solid #baa47c}
+.wallet-header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(170deg,transparent 30%,#101a2755 70%,#111b29aa),repeating-linear-gradient(115deg,transparent 0 17px,#ffffff08 18px,transparent 19px 35px)}
+.wallet-grip{display:block;width:42px;height:4px;background:#ffffff80;border-radius:10px;margin:0 auto 12px}
+.wallet-brand{font-size:12px;font-weight:700;letter-spacing:.12em;color:#e7edf2;text-align:left;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.wallet-header h1{font-size:clamp(26px,7.6vw,36px);letter-spacing:.13em;text-align:left;color:white;text-shadow:0 1px 2px #0005}
+.wallet-header .sub{font-size:clamp(10px,3vw,13px);color:#f1f3f6;text-align:left;letter-spacing:.07em;margin-top:5px}
+.front .rule{display:none}.nav-unit strong{font-size:clamp(18px,5.1vw,24px);color:#202731}.nav-unit button{background:#ffffff65;color:#202731}
+.weekday{font-size:clamp(12px,3.5vw,16px);color:#414a54}.grid{gap:5px}
+.day{min-height:clamp(35px,5.5dvh,49px);border-radius:9px;background:linear-gradient(150deg,#23913b,#12662a);box-shadow:inset 0 1px 1px #ffffff55,0 2px 3px #0002;color:white}
+.day.busy{background:linear-gradient(150deg,#ed3436,#b91c24)}.day.chosen{background:linear-gradient(145deg,#299941,#0c6125);outline:3px solid #101b13;outline-offset:-3px}
+.legend{font-size:clamp(12px,3.6vw,16px);gap:6px 10px;color:#27313b}.legend .sw{box-shadow:inset 0 1px 1px #fff6}
+#selected,#summary{font-size:clamp(15px,4.2vw,19px);color:#27313b}
+#continue,#send{background:linear-gradient(155deg,#275c40,#123925);border:1px solid #173f2b;border-radius:13px;box-shadow:inset 0 1px 0 #ffffff50,0 3px 7px #0e332d35;color:#fff;font-size:18px;min-height:49px}#continue:disabled{background:linear-gradient(145deg,#919b98,#6c7773);border-color:#7b8580;opacity:1;box-shadow:none}
+#booking .fields input,#booking .fields select,#booking .timefield{background-color:#ffffffba;border-color:#a6afb8;border-radius:10px;color:#1c2732;font-size:clamp(15px,4.2vw,19px)}
+#booking .fields input::placeholder{font-size:inherit;color:#65707b}#booking .fields select:invalid{color:#65707b}#booking #time-trigger{font-size:clamp(13px,3.7vw,17px)}#time-display{font-size:clamp(13px,3.7vw,17px)}
+#send{font-size:clamp(14px,4vw,18px)}.back h1{font-size:32px;color:#1e2b36}.back .hint{color:#475360;font-size:14px}footer,footer div{font-size:clamp(13px,3.9vw,19px)!important}footer>a[href^="tel:"],footer div a{font-size:inherit}#return{color:#495664}
+.wallet-top{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(calc(100% - 36px),470px);display:flex;align-items:center;justify-content:space-between;color:#e7ebf0;font-size:14px;font-weight:600;letter-spacing:.04em}.wallet-top span:last-child{font-size:11px;color:#b0bbc4;font-weight:400}
+#wallet-replay{background:#ffffff13;color:#e8ecf1;border:1px solid #ffffff35;box-shadow:none;bottom:14px;right:50%;transform:translateX(50%);font-size:12px}
+@media(max-height:750px){body{padding-top:55px;padding-bottom:52px}.wallet-top{top:13px}.face{gap:7px;padding:12px}.wallet-header{margin:-12px -12px 1px;padding:13px 12px 12px}.wallet-grip{margin-bottom:8px}.wallet-brand{margin-bottom:5px}.day{min-height:34px}.back .hint{font-size:12px}}
+@media(max-height:650px){#wallet-replay{position:relative;transform:none;right:auto;bottom:auto;margin:12px auto 0}body{padding-bottom:12px}}
+@media(min-width:700px) and (orientation:portrait){.stage{zoom:clamp(1,min(calc(88vw / 470px),calc(78dvh / 680px)),3)}}
+
+</style></head><body><div class="wallet-top"><span>BookHelper</span><span>BUSINESS PASS</span></div><main class="stage"><div class="card-tilt"><div class="flip" id="flip"><section class="face front" id="front" aria-label="Booking calendar"><header class="wallet-header"><span class="wallet-grip" aria-hidden="true"></span><p class="wallet-brand">▱ &nbsp; BOOKHELPER</p><h1>HELPER</h1><p class="sub">FOREMAN · DRIVER · LOS ANGELES</p></header><hr class="rule"><div class="calendar-nav"><div class="nav-unit"><button type="button" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthTitle"></strong><button type="button" id="nextMonth" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><div class="legend"><span><i class="sw" style="background:#087c18"></i>Available / Свободен</span><span><i class="sw" style="background:#d90000"></i>Busy / Занят</span></div><p id="selected" aria-live="polite">Pick available dates / Выберите даты</p><p id="frontNotice" role="status"></p><button class="action" id="continue" type="button" disabled>Continue ↻</button></section><section class="face back" id="back" aria-label="Booking form" inert aria-hidden="true"><h1>BOOK ME</h1><p id="summary"></p><form id="booking"><div class="fields"><select id="job" required aria-label="Position"><option value="" disabled selected>Position</option><option>Foreman</option><option>Driver</option><option>Foreman Driver</option><option>Helper</option></select><button class="timefield" id="time-trigger" type="button" aria-haspopup="dialog" aria-controls="gray-clock"><span>Start time / Время начала</span><span id="time-display"></span></button><input id="start" type="time" required aria-label="Start time" tabindex="-1"><input id="address" required placeholder="Parking lot or loading address" aria-label="Parking lot or loading address"><input id="phone" type="tel" required placeholder="Contact number" aria-label="Contact number"><input id="rate" type="number" min="0.01" step="0.01" required placeholder="Hourly rate ($/hour)" aria-label="Hourly rate"></div><button class="send" id="send" disabled>Send booking request / Отправить заявку</button></form><p id="notice" role="status"></p><p class="hint">Booking requests require confirmation. Availability may change.</p><footer><a href="tel:+13238060160"><span class="phone-symbol" aria-hidden="true">☎</span><span>+1 (323) 806-0160</span></a><div style="margin-top:12px;font-size:18px"><a href="https://t.me/+13238060160" target="_blank" rel="noopener noreferrer"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:middle;margin-right:7px"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="white" d="M5 11.5l13-5c.6-.2 1 .1.8.8l-2.2 10.3c-.1.6-.5.8-1 .4l-3.4-2.5-1.7 1.6c-.2.2-.3.3-.6.3l.3-3.5 6.3-5.7c.3-.3-.1-.4-.4-.2l-7.8 4.9-3.3-1c-.7-.2-.7-.6 0-.9z"/></svg>Telegram</a></div></footer><button class="backlink" id="return" type="button">↶ Back to calendar</button></section></div></div></main><button id="wallet-replay" type="button" aria-label="Replay wallet entrance animation">↻ Replay entrance</button><script>
+(()=>{
+ const stage=document.querySelector('.stage'), replay=document.getElementById('wallet-replay');
+ let timer=0,cleanup=0,sequence=0,hiddenAt=0,first=true;
+ function settle(){stage.classList.remove('wallet-prepare','wallet-enter');replay.disabled=false;}
+ function rise(){
+   if(document.visibilityState==='hidden')return;
+   const token=++sequence;clearTimeout(timer);clearTimeout(cleanup);
+   stage.classList.remove('wallet-enter');stage.classList.add('wallet-prepare');replay.disabled=true;
+   // Let Android present the page before beginning the motion.
+   timer=setTimeout(()=>{if(token!==sequence)return;if(document.hidden){settle();return;}
+     stage.classList.remove('wallet-prepare');void stage.offsetWidth;stage.classList.add('wallet-enter');
+     cleanup=setTimeout(()=>{if(token===sequence)settle()},1750);
+   },350);
+ }
+ replay.addEventListener('click',rise);
+ stage.addEventListener('animationend',e=>{if(e.target===stage&&e.animationName==='walletRiseV2')settle()});
+ function opening(){if(first){first=false;rise();}}
+ if(!document.hidden)opening();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();clearTimeout(timer);clearTimeout(cleanup);++sequence;settle();}else if(first){opening()}else if(Date.now()-hiddenAt>1200&&!document.querySelector('.card-tilt.flipped')&&!document.querySelector('dialog[open]'))rise()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!document.querySelector('.card-tilt.flipped'))rise();});
+})();
+</script><script>const PROJECT_URL='https://ffcmwmbkcpidajocifxp.supabase.co', KEY='sb_publishable_NzwsoXp2uIRuJqUQX6mvjw_mXuEN3tN', EMAIL='d9de1781-82e9-40ed-9741-2029283acc05'; const api=async(path,body)=>{try{const r=await fetch(PROJECT_URL+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json();return r.ok?{data,error:null}:{data:null,error:data};}catch(error){return {data:null,error};}};const db={from:t=>({select:c=>api(t+'?select='+c)}),rpc:(n,b)=>api('rpc/'+n,b)};const $=id=>document.getElementById(id), grid=$('calendar'), selected=new Set(); let ready=false,sending=false;  const today=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}; const currentMonth=()=>today().slice(0,7); let autoMonth=currentMonth(), viewYear=Number(autoMonth.slice(0,4)), viewMonth=Number(autoMonth.slice(5,7))-1, busy=new Set(); const monthKey=()=>`${viewYear}-${String(viewMonth+1).padStart(2,'0')}`; const date=d=>`${monthKey()}-${String(d).padStart(2,'0')}`; function syncMonth(){const now=currentMonth();if(now!==autoMonth){if(monthKey()===autoMonth||monthKey()<now){viewYear=Number(now.slice(0,4));viewMonth=Number(now.slice(5,7))-1;}autoMonth=now;}} function update(){ $('selected').textContent=selected.size?'Selected / Выбрано: '+[...selected].sort().map(x=>new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})).join(', '):'Pick available dates / Выберите даты'; $('send').disabled=!ready||sending||!selected.size; } function render(){syncMonth();$('monthTitle').textContent=new Date(Date.UTC(viewYear,viewMonth,1)).toLocaleDateString('en-US',{month:'long',timeZone:'UTC'}).toUpperCase()+' '+viewYear;for(const key of selected)if(busy.has(key)||key<today())selected.delete(key);grid.replaceChildren();for(const w of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){const e=document.createElement('div');e.className='weekday';e.textContent=w;grid.append(e);}const offset=(new Date(Date.UTC(viewYear,viewMonth,1)).getUTCDay()+6)%7;for(let i=0;i<offset;i++)grid.append(document.createElement('div'));const days=new Date(Date.UTC(viewYear,viewMonth+1,0)).getUTCDate();for(let d=1;d<=days;d++){const key=date(d),b=document.createElement('button');b.type='button';const blocked=busy.has(key)||key<today();b.className='day'+(blocked?' busy':'')+(selected.has(key)?' chosen':'');b.disabled=blocked||!ready;b.textContent=d;b.setAttribute('aria-pressed',String(selected.has(key)));b.onclick=()=>{selected.has(key)?selected.delete(key):selected.add(key);b.classList.toggle('chosen',selected.has(key));b.setAttribute('aria-pressed',String(selected.has(key)));update();};grid.append(b);}update();} function move(months){const next=new Date(Date.UTC(viewYear,viewMonth+months,1));viewYear=next.getUTCFullYear();viewMonth=next.getUTCMonth();render();} $('prevMonth').onclick=()=>move(-1);$('nextMonth').onclick=()=>move(1);let loadId=0;async function load(){const id=++loadId;ready=false;render();const {data,error}=await db.from('busy_dates').select('date');if(id!==loadId)return;if(error){$('notice').textContent='Calendar unavailable. '+(error.message||'Connection failed')+'. Reload to try again.';grid.textContent='Calendar unavailable / Календарь недоступен';return;}if(grid.textContent==='Calendar unavailable / Календарь недоступен')$('notice').textContent='';busy=new Set([...data.map(x=>x.date),'2026-12-05']);ready=true;render();}  $('booking').onsubmit=async e=>{e.preventDefault();if(!ready||sending||!selected.size)return;const v=id=>$(id).value.trim();if(v('phone').replace(/\D/g,'').length<7){$('notice').textContent='Enter a valid phone number.';return;}sending=true;update();$('notice').textContent='Sending…';const payload={p_dates:[...selected].sort(),p_job:v('job'),p_start_time:v('start'),p_address:v('address'),p_phone:v('phone'),p_hourly_rate:Number(v('rate'))};let saved=false;try{const {data,error}=await db.rpc('submit_booking',payload);if(error)throw error;saved=true;selected.clear();$('booking').reset();const response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:EMAIL,subject:'New Helper booking request',dates:payload.p_dates.join(', '),job:payload.p_job,start_time:payload.p_start_time,address:payload.p_address,phone:payload.p_phone,hourly_rate:payload.p_hourly_rate,request_id:data,admin:'https://stelartex1.github.io/bookhelper/admin.html?id='+data})});const result=await response.json();if(!response.ok||!result.success)throw Error('Email failed');$('notice').textContent='Request sent. Await confirmation / Заявка отправлена.';}catch(err){$('notice').textContent=saved?'Request saved, but email notification failed. Please call to confirm.':'Request could not be confirmed. Contact by phone before retrying.';}finally{sending=false;await load();}};load();setInterval(()=>{if(!sending&&currentMonth()!==autoMonth)load();else if(!sending&&ready)render();},60000);window.addEventListener('focus',()=>{if(!sending)load()});</script><script>
+(()=>{const front=document.getElementById('front'),back=document.getElementById('back'),flip=document.getElementById('flip'),next=document.getElementById('continue'),prev=document.getElementById('return'),send=document.getElementById('send'),notice=document.getElementById('notice'),selectedText=document.getElementById('selected');let onBack=false;
+function sync(){next.disabled=send.disabled;document.getElementById('summary').textContent=selectedText.textContent;document.getElementById('frontNotice').textContent=!onBack?notice.textContent:'';}
+let turning=false;
+function show(value,keyboard=false){
+  if(turning||value===onBack)return;
+  turning=true;
+  const from=onBack?180:0,to=value?180:0;
+  onBack=value;
+  document.activeElement?.blur();
+  front.inert=true;back.inert=true;
+  front.setAttribute('aria-hidden','true');back.setAttribute('aria-hidden','true');
+  sync();
+  let completed=false;
+  const finish=()=>{if(completed)return;completed=true;turning=false;front.inert=value;back.inert=!value;front.setAttribute('aria-hidden',String(value));back.setAttribute('aria-hidden',String(!value));if(keyboard)(value?prev:next).focus({preventScroll:true});};
+  const setSide=()=>flip.parentElement.classList.toggle('flipped',value);
+  if(typeof flip.animate==='function'){
+    try{
+      setSide();
+      const motion=flip.animate([{transform:`rotateY(${from}deg)`},{transform:`rotateY(${to}deg)`}],{duration:700,easing:'cubic-bezier(.22,.61,.36,1)',fill:'none'});
+      motion.onfinish=finish;motion.oncancel=finish;
+      setTimeout(finish,850);
+      return;
+    }catch(error){flip.parentElement.classList.toggle('flipped',!value);}
+  }
+  flip.classList.add('css-motion');
+  void flip.offsetWidth;
+  setSide();
+  setTimeout(()=>{flip.classList.remove('css-motion');finish();},740);
+}
+next.addEventListener('click',e=>{if(!next.disabled)show(true,e.detail===0);});prev.addEventListener('click',e=>show(false,e.detail===0));new MutationObserver(sync).observe(send,{attributes:true,attributeFilter:['disabled']});new MutationObserver(sync).observe(selectedText,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(notice,{childList:true,characterData:true,subtree:true});sync();})();
+</script><dialog id="gray-clock" aria-label="Choose start time"><div class="clock-top"><button type="button" id="clock-hour" class="clock-number" aria-label="Select hour">8</button><span class="clock-colon">:</span><button type="button" id="clock-minute" class="clock-number" aria-label="Select minute">20</button><div class="clock-period"><button type="button" id="clock-am">AM</button><button type="button" id="clock-pm">PM</button></div></div><div id="clock-dial"><div id="clock-hand"></div></div><div id="clock-keyboard" hidden><input id="key-hour" type="text" inputmode="numeric" maxlength="2" aria-label="Hour"><span>:</span><input id="key-minute" type="text" inputmode="numeric" maxlength="2" aria-label="Minute"></div><div class="clock-actions"><button type="button" id="clock-mode" aria-label="Switch to keyboard">⌨</button><button type="button" id="clock-clear">Clear</button><button type="button" id="clock-cancel">Cancel</button><button type="button" id="clock-set">Set</button></div></dialog><script>
+(()=>{const g=id=>document.getElementById(id), dialog=g('gray-clock'), trigger=g('time-trigger'), input=g('start'), dial=g('clock-dial'), hand=g('clock-hand'), keyHour=g('key-hour'), keyMinute=g('key-minute');
+let h=8,m=0,pm=false,part='hour',keyboard=false;
+const pad=n=>String(n).padStart(2,'0');
+function display(){const v=input.value;g('time-display').textContent=v?((Number(v.slice(0,2))%12||12)+':'+v.slice(3,5)+' '+(Number(v.slice(0,2))>=12?'PM':'AM')):'';}
+function paint(){g('clock-hour').textContent=h;g('clock-minute').textContent=pad(m);for(const [id,active] of [['clock-hour',part==='hour'],['clock-minute',part==='minute'],['clock-am',!pm],['clock-pm',pm]]){g(id).classList.toggle('active',active);g(id).setAttribute('aria-pressed',String(active));}hand.style.transform='translateX(-50%) rotate('+(part==='hour'?(h%12)*30:m*6)+'deg)';dial.querySelectorAll('.dial-number').forEach(x=>x.remove());for(let i=0;i<12;i++){const n=part==='hour'?(i||12):i*5,b=document.createElement('button');b.type='button';b.className='dial-number'+((part==='hour'?h:m)===n?' active':'');b.textContent=part==='hour'?n:pad(n);b.setAttribute('aria-label',(part==='hour'?'Hour ':'Minute ')+n);b.style.left=(50+40*Math.sin(i*Math.PI/6))+'%';b.style.top=(50-40*Math.cos(i*Math.PI/6))+'%';b.onclick=()=>{if(part==='hour'){h=n;part='minute'}else m=n;paint()};dial.append(b);}}
+function mode(v){keyboard=v;dial.hidden=v;g('clock-keyboard').hidden=!v;g('clock-mode').textContent=v?'◷':'⌨';g('clock-mode').setAttribute('aria-label',v?'Switch to clock':'Switch to keyboard');if(v){keyHour.value=h;keyMinute.value=pad(m);}}
+function readKeys(){if(!keyboard)return true;const a=Number(keyHour.value),b=Number(keyMinute.value);if(!/^\d{1,2}$/.test(keyHour.value)||a<1||a>12){keyHour.focus();return false}if(!/^\d{1,2}$/.test(keyMinute.value)||b>59){keyMinute.focus();return false}h=a;m=b;return true;}
+function open(){if(dialog.open)return;const v=input.value;const now=new Date();const hh=v?Number(v.slice(0,2)):now.getHours();h=hh%12||12;m=v?Number(v.slice(3,5)):now.getMinutes();pm=hh>=12;part='hour';mode(false);paint();dialog.showModal();}
+function save(v){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));display();dialog.close();}
+trigger.addEventListener('click',open);input.addEventListener('invalid',e=>{e.preventDefault();open()});input.addEventListener('change',display);g('booking').addEventListener('reset',()=>setTimeout(display,0));dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+g('clock-hour').onclick=()=>{if(readKeys()){part='hour';mode(false);paint()}};g('clock-minute').onclick=()=>{if(readKeys()){part='minute';mode(false);paint()}};g('clock-am').onclick=()=>{pm=false;paint()};g('clock-pm').onclick=()=>{pm=true;paint()};g('clock-mode').onclick=()=>{if(readKeys()){mode(!keyboard);paint()}};
+g('clock-cancel').onclick=()=>dialog.close();g('clock-clear').onclick=()=>save('');g('clock-set').onclick=()=>{if(readKeys())save(pad(h%12+(pm?12:0))+':'+pad(m))};
+dial.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=dial.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<10)return;const f=(Math.atan2(x,-y)+2*Math.PI)%(2*Math.PI)/(2*Math.PI);if(part==='hour'){h=Math.round(f*12)%12||12;part='minute'}else m=Math.round(f*60)%60;paint()});display();})();
+</script></body></html>
